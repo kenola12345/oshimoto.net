@@ -20,10 +20,16 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
       <span class="block overflow-hidden">
         <p data-hero-line class="heroRole font-brandon-grotesque uppercase" style="opacity: 0; transform: translateY(100%);">Photographer</p>
       </span>
+      {/* SP only: location sits centered under the role */}
+      <div class="heroLocationSp md:hidden font-brandon-grotesque text-white tracking-[0.04em] leading-[1.45]">
+        {col2.map((t) => (
+          <span class="block overflow-hidden"><span data-hero-line class="block" style="opacity: 0; transform: translateY(100%);">{t}</span></span>
+        ))}
+      </div>
     </div>
 
     <div class="heroCols grid grid-cols-1 md:grid-cols-[auto_1fr_auto] text-white tracking-[0.04em] leading-[1.45] font-brandon-grotesque">
-      <div>
+      <div class="hidden md:block">
         {col2.map((t) => (
           <span class="block overflow-hidden"><span data-hero-line class="block" style="opacity: 0; transform: translateY(100%);">{t}</span></span>
         ))}
@@ -62,6 +68,10 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
       font-size: max(10px, calc(12 / 1440 * 100vw));
       margin-top: calc(14 / 1440 * 100vw);
     }
+  }
+  .heroLocationSp {
+    font-size: calc(12 / 390 * 100vw);
+    margin-top: calc(20 / 390 * 100vw);
   }
   .scrollBar {
     display: block;
