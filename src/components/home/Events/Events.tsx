@@ -15,7 +15,7 @@ export default function Events() {
 
   useEffect(() => {
     const items = gsap.utils.toArray<HTMLElement>('[data-reveal]');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (false) {
       gsap.set(items, { clipPath: 'inset(0% 0 0 0)' });
       return;
     }

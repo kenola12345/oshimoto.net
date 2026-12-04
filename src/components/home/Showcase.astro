@@ -21,6 +21,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
         />
         {/* Light overall dim + a gradient behind the text so the photo stays clean */}
         <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 55%), rgba(0,0,0,0.1);"></div>
+        {/* Reduced-motion fallback caption (hidden unless the stage is static) */}
+        <a href={item.linkTo} class="showcaseStaticCaption absolute left-[5%] right-[5%] bottom-6 items-end justify-between text-white">
+          <span class="font-cormorant" style="font-size: calc(32 / 390 * 100vw);">{item.label}</span>
+          <span class="font-brandon-grotesque uppercase tracking-[0.3em]" style="font-size: calc(11 / 390 * 100vw);">View Gallery →</span>
+        </a>
       </div>
     ))}
 
@@ -106,6 +111,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .showcaseStage.is-static .showcaseLink {
     display: none;
   }
+  .showcaseStaticCaption {
+    display: none;
+  }
+  .showcaseStage.is-static .showcaseStaticCaption {
+    display: flex;
+  }
 </style>
 
 <script>
@@ -114,7 +125,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = false;
   const stage = document.querySelector('[data-showcase-stage]') as HTMLElement | null;
 
   if (stage) {

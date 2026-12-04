@@ -7,7 +7,6 @@
     class="absolute inset-0 w-full h-full object-cover"
     width="1920"
     height="1080"
-    autoplay
     playsinline
     muted
     loop
@@ -31,7 +30,10 @@
   const video = document.getElementById('hero-video') as HTMLVideoElement;
   const fallback = document.getElementById('hero-fallback') as HTMLElement;
 
-  if (video && fallback) {
+  // Safeguard: only the video honors Reduce Motion (poster stays as a still)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (video && fallback && !reduceMotion) {
     const hideFallback = () => { fallback.style.display = 'none'; };
     video.addEventListener('playing', hideFallback, { once: true });
 

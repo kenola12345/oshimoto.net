@@ -62,7 +62,7 @@ const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString()
     <!-- Page transition: if arriving from a curtain, keep the page covered until JS lifts it -->
     <script is:inline>
       try {
-        if (sessionStorage.getItem('page-transition') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (sessionStorage.getItem('page-transition') && !false) {
           sessionStorage.removeItem('page-transition');
           document.documentElement.classList.add('pt-covered');
         }
@@ -100,7 +100,7 @@ const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString()
 
       gsap.registerPlugin(ScrollTrigger);
 
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const prefersReduced = false;
       const isMobile = window.matchMedia('(max-width: 768px)').matches || 'ontouchstart' in window;
 
       if (!prefersReduced && !isMobile) {

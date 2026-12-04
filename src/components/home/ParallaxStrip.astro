@@ -85,7 +85,7 @@ const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = false;
   const viewport = document.querySelector('.stripViewport') as HTMLElement | null;
   const track = document.querySelector('[data-strip-track]') as HTMLElement | null;
   const firstSet = document.querySelector('[data-strip-set]') as HTMLElement | null;

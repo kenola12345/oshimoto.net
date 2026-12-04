@@ -38,7 +38,7 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
     if (!ready || animated.current) return;
     animated.current = true;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReduced = false;
 
     setTimeout(() => {
       const items = containerRef.current?.querySelectorAll('.gallery-item');

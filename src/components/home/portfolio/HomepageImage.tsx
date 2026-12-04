@@ -15,7 +15,7 @@ export default function HomepageImage({ children, imgURL, linkTo }: HomepageImag
   const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReduced = false;
     const dur = prefersReduced ? 0.3 : undefined;
 
     if (containerRef.current) {

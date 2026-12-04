@@ -79,10 +79,8 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
     background: #fff;
     transform: translateY(-100%);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .scrollBar::after {
-      animation: scrollBar 2s cubic-bezier(0.76, 0, 0.24, 1) infinite;
-    }
+  .scrollBar::after {
+    animation: scrollBar 2s cubic-bezier(0.76, 0, 0.24, 1) infinite;
   }
   @keyframes scrollBar {
     0% { transform: translateY(-100%); }
@@ -127,7 +125,7 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = false;
   // The hero has its own bottom-up wipe, so the loading screen / page curtain should fade out here instead of lifting
   if (!prefersReduced) document.documentElement.dataset.heroReveal = '1';
   const isMobile = window.matchMedia('(max-width: 768px)').matches;

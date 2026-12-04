@@ -14,7 +14,7 @@
   import gsap from 'gsap';
 
   const isMobile = window.matchMedia('(max-width: 768px)').matches || 'ontouchstart' in window;
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = false;
 
   if (!isMobile && !prefersReduced) {
     const cursor = document.getElementById('cursor');

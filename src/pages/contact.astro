@@ -51,7 +51,7 @@ import { SITE, CONTACT_IMAGE } from '../data/site-config';
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = false;
   const d = (v: number) => prefersReduced ? 0.3 : v;
 
   const hero = document.querySelector('[data-contact-hero]') as HTMLElement;

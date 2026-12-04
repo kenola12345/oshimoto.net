@@ -28,7 +28,7 @@ const { jpLabel, enTitle } = Astro.props;
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = false;
   const dur = (fallback: number) => prefersReduced ? 0.3 : fallback;
 
   document.querySelectorAll('[data-section-heading]').forEach((heading) => {

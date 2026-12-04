@@ -253,12 +253,6 @@ video::-webkit-media-controls {
 .gallery-mask-reveal {
   transition: mask-position ease-out 2.8s;
 }
-@media (prefers-reduced-motion: reduce) {
-  .gallery-mask-reveal {
-    mask-image: none !important;
-    mask-position: initial !important;
-  }
-}
 
 /* ── Marquee ── */
 @keyframes marquee {

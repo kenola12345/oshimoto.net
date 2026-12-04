@@ -18,7 +18,7 @@ export default function AboutPgLayout() {
   const pubRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReduced = false;
     const d = (v: number) => prefersReduced ? 0.3 : v;
 
     // Hero image — clip-path from bottom

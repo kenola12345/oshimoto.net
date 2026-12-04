@@ -73,7 +73,7 @@ import { CONTACT_IMAGE } from '../../data/site-config';
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = false;
   const section = document.querySelector('[data-cta-section]');
 
   if (section) {
