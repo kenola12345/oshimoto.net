@@ -22,7 +22,7 @@ export default function NavMenu() {
         href="/contact"
         className="ml-2 text-[10px] tracking-[0.3em] uppercase px-4 py-2 border border-gold/30 text-gold/70 hover:bg-gold/10 hover:text-gold transition-all duration-500"
       >
-        Inquire
+        Contact
       </a>
     </div>
   );

@@ -5,6 +5,7 @@ import Navbar from '../components/ui/navbar/Navbar';
 import Footer from '../components/ui/Footer.astro';
 import Preloader from '../components/ui/Preloader.astro';
 import CustomCursor from '../components/ui/CustomCursor.astro';
+import PageTransition from '../components/ui/PageTransition.astro';
 import { SITE } from '../data/site-config';
 
 interface Props {
@@ -57,10 +58,26 @@ const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString()
     </noscript>
 
     <title>{title}</title>
+
+    <!-- Page transition: if arriving from a curtain, keep the page covered until JS lifts it -->
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem('page-transition') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          sessionStorage.removeItem('page-transition');
+          document.documentElement.classList.add('pt-covered');
+        }
+      } catch (e) {}
+    </script>
+    <style is:global>
+      #page-transition { transform: translateY(100%); }
+      .pt-covered #page-transition { transform: translateY(0); }
+      .pt-covered body { overflow: hidden; }
+    </style>
   </head>
   <body class="text-cream text-[15px] bg-black-950 font-brandon-grotesque antialiased">
     <Preloader />
     <CustomCursor />
+    <PageTransition />
 
     <!-- Scroll progress bar -->
     <div id="scroll-progress" class="fixed top-0 left-0 h-px bg-gold/60 z-[9990] origin-left" style="width: 100%; transform: scaleX(0);"></div>

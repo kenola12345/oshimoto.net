@@ -2,56 +2,124 @@
 import HeroVideo from './HeroVideo.astro';
 import SocialIcons from '../ui/SocialIcons.astro';
 
-const yearsActive = new Date().getFullYear() - 1984;
+// Each line is masked (overflow hidden) so it can slide + cross-fade in
+const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
 ---
 
-<div class="hero min-h-[100svh] relative overflow-hidden">
+<div class="hero min-h-[100svh] relative overflow-hidden bg-black">
   <div class="relative" data-hero-parallax>
     <HeroVideo />
-    <div data-hero-overlay class="absolute inset-0 bg-[--color-black-950]/60 z-[5]"></div>
+    <div data-hero-overlay class="absolute inset-0 z-[5]" style="background-color: rgba(0, 0, 0, 0.45);"></div>
+  </div>
 
-    <div data-hero-content class="absolute w-full h-[100svh] top-0 z-10 px-[5%] flex flex-col justify-center items-center">
-      <div class="text-center flex flex-col items-center">
-        <p data-hero="jp" class="font-noto-serif-jp text-[16px] md:text-[18px] tracking-[0.3em] mb-6 text-black" style="opacity: 0;">
-          押本龍一
-        </p>
-        <div data-hero="line" class="w-20 h-px bg-black/50 mb-6 origin-center" style="opacity: 0;"></div>
-        <h1 data-hero="name" class="text-[42px] md:text-[76px] lg:text-[96px] font-cormorant font-normal tracking-[-0.02em] leading-[1.05] text-black" style="opacity: 0;">
-          Ryuichi Oshimoto
-        </h1>
-        <p data-hero="subtitle" class="text-[14px] md:text-[16px] tracking-[0.3em] uppercase text-black mt-5 mb-2 font-brandon-grotesque" style="opacity: 0;">
-          Los Angeles · Hayama, Japan
-        </p>
-        <p data-hero="avail" class="text-[10px] md:text-[11px] tracking-[0.35em] uppercase text-[--color-gold]/70 mb-10 font-anonymous-pro" style="opacity: 0;">
-          Available Worldwide
-        </p>
-        <div data-hero="cta" class="flex flex-col items-center gap-8" style="opacity: 0;">
-          <a class="btnAnimation flex gap-3 items-center w-fit text-[13px] md:text-[14px] uppercase tracking-[0.25em] font-brandon-grotesque text-black pb-1" href="/portfolio">
-            View Work
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
-            </svg>
-          </a>
-          <a class="text-[13px] md:text-[14px] uppercase tracking-[0.25em] font-brandon-grotesque text-black hover:text-[--color-gold] transition-colors duration-500 pb-1 border-b border-black/40 hover:border-amber-300/40" href="/contact">
-            Inquire
-          </a>
-        </div>
+  <div data-hero-content class="absolute w-full h-[100svh] top-0 z-10 heroBottom px-[5%] flex flex-col justify-end pointer-events-none">
+    <div class="absolute inset-0 flex flex-col items-center justify-center text-center text-white pointer-events-none px-[5%]">
+      <span class="block overflow-hidden">
+        <h1 data-hero-line class="heroTitle font-brandon-grotesque font-normal uppercase" style="opacity: 0; transform: translateY(100%);">Ryuichi Oshimoto</h1>
+      </span>
+      <span class="block overflow-hidden">
+        <p data-hero-line class="heroRole font-brandon-grotesque uppercase" style="opacity: 0; transform: translateY(100%);">Photographer</p>
+      </span>
+    </div>
+
+    <div class="heroCols grid grid-cols-1 md:grid-cols-[auto_1fr_auto] text-white tracking-[0.04em] leading-[1.45] font-brandon-grotesque">
+      <div>
+        {col2.map((t) => (
+          <span class="block overflow-hidden"><span data-hero-line class="block" style="opacity: 0; transform: translateY(100%);">{t}</span></span>
+        ))}
       </div>
-
-      <div data-hero="bottom" class="absolute bottom-10 w-full px-[5%] flex flex-col md:flex-row gap-5 md:gap-20 justify-end text-[13px] md:text-[15px] tracking-[0.1em] text-black/60" style="opacity: 0;">
-        <div>
-          <a href="#showcase" data-smooth-scroll class="dropDown flex gap-3 items-center w-fit text-black/80 hover:text-black transition-colors duration-500">
-            Selected Work
-            <svg class="svgIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-              <path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z" />
-            </svg>
+      <div>
+        <span class="block overflow-hidden justify-self-center heroScroll md:absolute md:left-1/2 md:-translate-x-1/2">
+          <a href="#showcase" data-smooth-scroll data-hero-line class="pointer-events-auto flex flex-col items-center w-fit uppercase tracking-[0.3em]" style="opacity: 0; transform: translateY(100%);">
+            Scroll
+            <span class="scrollBar" aria-hidden="true"></span>
           </a>
+        </span>
+      </div>
+      <div class="md:flex md:justify-end overflow-hidden">
+        <div data-hero-line class="heroSocial pointer-events-auto w-fit" style="opacity: 0; transform: translateY(100%);">
+          <SocialIcons />
         </div>
-        <SocialIcons big />
       </div>
     </div>
   </div>
 </div>
+
+<style>
+  .heroTitle {
+    font-size: calc(18 / 390 * 100vw);
+    letter-spacing: 0.12em;
+    line-height: 1.15;
+  }
+  .heroRole {
+    font-size: calc(10 / 390 * 100vw);
+    letter-spacing: 0.3em;
+    margin-top: calc(14 / 390 * 100vw);
+  }
+  @media (min-width: 768px) {
+    .heroTitle { font-size: max(20px, calc(32 / 1440 * 100vw)); }
+    .heroRole {
+      font-size: max(10px, calc(12 / 1440 * 100vw));
+      margin-top: calc(14 / 1440 * 100vw);
+    }
+  }
+  .scrollBar {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 1px;
+    height: calc(40 / 390 * 100vw);
+    margin-top: calc(12 / 390 * 100vw);
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .scrollBar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    transform: translateY(-100%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scrollBar::after {
+      animation: scrollBar 2s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+    }
+  }
+  @keyframes scrollBar {
+    0% { transform: translateY(-100%); }
+    60%, 100% { transform: translateY(100%); }
+  }
+  @media (min-width: 768px) {
+    .scrollBar {
+      height: max(32px, calc(50 / 1440 * 100vw));
+      margin-top: calc(12 / 1440 * 100vw);
+    }
+  }
+  /* Fluid sizing: SP = px / 390 * 100vw, PC = px / 1440 * 100vw */
+  .heroBottom {
+    --hero-pad: calc(32 / 390 * 100vw);
+    padding-bottom: var(--hero-pad);
+  }
+  .heroCols {
+    font-size: calc(12 / 390 * 100vw);
+    row-gap: calc(20 / 390 * 100vw);
+  }
+  .heroSocial :global(.socialIcons) {
+    font-size: calc(18 / 390 * 100vw);
+    gap: calc(20 / 390 * 100vw);
+  }
+  @media (min-width: 768px) {
+    .heroBottom { --hero-pad: calc(40 / 1440 * 100vw); }
+    .heroCols {
+      font-size: max(11px, calc(14 / 1440 * 100vw));
+      column-gap: calc(40 / 1440 * 100vw);
+    }
+    .heroScroll { bottom: var(--hero-pad); }
+    .heroSocial :global(.socialIcons) {
+      font-size: max(14px, calc(18 / 1440 * 100vw));
+      gap: calc(20 / 1440 * 100vw);
+    }
+  }
+</style>
 
 <script>
   import gsap from 'gsap';
@@ -61,7 +129,6 @@ const yearsActive = new Date().getFullYear() - 1984;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
-  const $ = (sel: string) => document.querySelector(`[data-hero="${sel}"]`);
 
   // Smooth scroll for anchor links
   document.querySelectorAll('[data-smooth-scroll]').forEach(link => {
@@ -74,58 +141,42 @@ const yearsActive = new Date().getFullYear() - 1984;
     });
   });
 
+  const lines = document.querySelectorAll('[data-hero-line]');
+
   if (prefersReduced) {
-    gsap.to('[data-hero]', { opacity: 1, duration: 0.3 });
-    const name = $('name');
-    gsap.set($('name'), { opacity: 1 });
+    gsap.set(lines, { opacity: 1, y: 0 });
   } else {
     // Long delay only when preloader is visible (first visit in session)
     const preloaderVisible = !!document.getElementById('preloader');
     const tl = gsap.timeline({ delay: preloaderVisible ? 1.5 : 0.3 });
 
-    // Clip-path reveal on the video background
+    // 1. Text lines slide up through their masks while cross-fading in
+    tl.to(lines, {
+      y: 0,
+      duration: 1.3,
+      ease: 'expo.out',
+      stagger: 0.12,
+    })
+    .to(lines, { opacity: 1, duration: 1.1, ease: 'power1.inOut', stagger: 0.12 }, '<');
+
+    // 2. Video revealed through a clip-path mask over the black hero
     const parallaxLayer = document.querySelector('[data-hero-parallax]');
     if (parallaxLayer) {
       gsap.set(parallaxLayer, { clipPath: 'inset(100% 0 0 0)' });
-      tl.to(parallaxLayer, { clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'power4.inOut' });
+      tl.to(parallaxLayer, { clipPath: 'inset(0% 0 0 0)', duration: 1.3, ease: 'power4.inOut' }, '-=1.3');
     }
-
-    tl.fromTo($('jp'),
-      { opacity: 0 },
-      { opacity: 0.6, duration: 2, ease: 'power1.out' },
-      '-=0.8'
-    )
-    .fromTo($('line'),
-      { scaleX: 0, opacity: 0 },
-      { scaleX: 1, opacity: 1, duration: 1.5, ease: 'power2.inOut' },
-      '-=1.8'
-    )
-    .fromTo($('name'),
-      { opacity: 0 },
-      { opacity: 1, duration: 2.5, ease: 'power1.out' },
-      '-=1.5'
-    )
-    .fromTo($('subtitle'),
-      { opacity: 0 },
-      { opacity: 1, duration: 2, ease: 'power1.out' },
-      '-=2'
-    )
-    .fromTo($('avail'),
-      { opacity: 0 },
-      { opacity: 1, duration: 2, ease: 'power1.out' },
-      '-=1.8'
-    )
-    .fromTo($('cta'),
-      { opacity: 0 },
-      { opacity: 1, duration: 2, ease: 'power1.out' },
-      '-=1.8'
-    )
-    .fromTo($('bottom'),
-      { opacity: 0 },
-      { opacity: 1, duration: 2, ease: 'power1.out' },
-      '-=1.8'
-    );
   }
+
+  // Nav turns white while the dark hero is on screen
+  const rootEl = document.documentElement;
+  rootEl.classList.add('hero-dark');
+  ScrollTrigger.create({
+    trigger: '.hero',
+    start: 'top top',
+    end: 'bottom 80px',
+    onLeave: () => rootEl.classList.remove('hero-dark'),
+    onEnterBack: () => rootEl.classList.add('hero-dark'),
+  });
 
   // Scroll-linked effects (parallax on bg only, not text)
   if (!prefersReduced) {

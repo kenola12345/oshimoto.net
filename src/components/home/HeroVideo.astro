@@ -4,7 +4,7 @@
 <div class="relative min-h-[100svh]">
   <video
     id="hero-video"
-    class="absolute inset-0 w-full h-full object-cover opacity-70"
+    class="absolute inset-0 w-full h-full object-cover"
     width="1920"
     height="1080"
     autoplay
@@ -18,13 +18,13 @@
     <source src="/video/20230129_CX取材.mp4" type="video/mp4" />
   </video>
   <!-- Fallback image shown until video plays -->
-   <div id="hero-fallback" class="absolute inset-0 w-full h-full object-cover opacity-70">
+   <div id="hero-fallback" class="absolute inset-0 w-full h-full object-cover">
     <img src="/images/poster_pc.jpg" alt="" width="1440" height="960" class="hidden md:block absolute inset-0 w-full h-full object-cover" fetchpriority="high" />
     <img src="/images/poster_sp.jpg" alt="" width="828" height="1242" class="block md:hidden absolute inset-0 w-full h-full object-cover" fetchpriority="high" />
    </div>
 
   <!-- Dark overlay for text readability -->
-  <div class="absolute inset-0 bg-black-950/40"></div>
+  <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40"></div>
 </div>
 
 <script>

@@ -290,3 +290,12 @@ video::-webkit-media-controls {
 #scroll-progress {
   will-change: transform;
 }
+
+/* ── Nav over the dark hero (home) ── */
+.hero-dark nav,
+.hero-dark nav * {
+  color: #fff;
+}
+.hero-dark nav img {
+  filter: none;
+}

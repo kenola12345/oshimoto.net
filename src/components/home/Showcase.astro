@@ -3,7 +3,6 @@ import { SHOWCASE_IMAGES } from '../../data/site-config';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 const JP_LABELS = ['人物', '米州風景', '日本風景'];
-const MARQUEE_ITEMS = ['Portraits', 'Landscape', 'Editorial', 'Fine Art', 'Documentary', 'Commercial'];
 ---
 
 <section id="showcase" class="pt-[120px] md:pt-[200px] pb-[60px] md:pb-[80px] relative">
@@ -59,14 +58,6 @@ const MARQUEE_ITEMS = ['Portraits', 'Landscape', 'Editorial', 'Fine Art', 'Docum
     <div class="border-t border-[--color-warm-gray]/[0.08]"></div>
   </div>
 
-  {/* Marquee */}
-  <div data-showcase-marquee class="mt-[100px] md:mt-[160px] overflow-hidden border-y border-[--color-warm-gray]/[0.06] py-5" style="opacity: 0;">
-    <div class="marquee-track flex whitespace-nowrap gap-16 text-[12px] md:text-[14px] tracking-[0.3em] uppercase text-[--color-warm-gray]/35 font-anonymous-pro">
-      {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((text, i) => (
-        <span>{i > 0 ? <>&nbsp;·&nbsp;&nbsp;{text}</> : text}</span>
-      ))}
-    </div>
-  </div>
 </section>
 
 <script>
@@ -108,13 +99,4 @@ const MARQUEE_ITEMS = ['Portraits', 'Landscape', 'Editorial', 'Fine Art', 'Docum
     }
   });
 
-  // Marquee
-  const marquee = document.querySelector('[data-showcase-marquee]');
-  if (marquee) {
-    gsap.fromTo(marquee,
-      { opacity: 0 },
-      { opacity: 1, duration: 2, ease: 'power1.out',
-        scrollTrigger: { trigger: marquee, start: 'top 90%', once: true } }
-    );
-  }
 </script>
