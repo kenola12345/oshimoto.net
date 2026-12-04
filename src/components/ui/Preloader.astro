@@ -1,68 +1,141 @@
 ---
 ---
 
-<div id="preloader" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black-950">
-  <div class="text-center">
+<div id="preloader" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#121212] text-[#e8e0d4]">
+  <div class="text-center w-[min(80vw,420px)]">
     <div class="overflow-hidden">
-      <p id="pre-jp" class="font-noto-serif-jp text-[11px] md:text-[13px] tracking-[0.5em] text-warm-gray/0 mb-4">
-        押本龍一
-      </p>
+      <img
+        id="pre-logo"
+        src="/images/ryuichi oshimoto white.png"
+        alt="Ryuichi Oshimoto"
+        width={617}
+        height={205}
+        class="mx-auto w-[min(60vw,240px)] h-auto opacity-0"
+      />
     </div>
-    <div class="overflow-hidden">
-      <h1 id="pre-name" class="font-cormorant text-[32px] md:text-[56px] font-light tracking-[0.1em] leading-[1.1] text-cream/0">
-        Ryuichi Oshimoto
-      </h1>
+    <div class="mt-10 flex items-center gap-4 opacity-0" id="pre-bar-wrap">
+      <div class="relative h-px flex-1 bg-white/15 overflow-hidden">
+        <div id="pre-bar" class="absolute inset-0 bg-[#c9a96e] origin-left" style="transform: scaleX(0);"></div>
+      </div>
+      <span id="pre-count" class="font-anonymous-pro text-[11px] tracking-[0.15em] tabular-nums text-white/50 w-[3ch] text-right">0</span>
     </div>
-    <div id="pre-line" class="w-0 h-px bg-gold/50 mx-auto mt-6"></div>
   </div>
 </div>
 
 <script>
   import gsap from 'gsap';
 
+  const w = window as any;
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const preloader = document.getElementById('preloader');
-  const preJp = document.getElementById('pre-jp');
-  const preName = document.getElementById('pre-name');
-  const preLine = document.getElementById('pre-line');
+  const preLogo = document.getElementById('pre-logo');
+  const barWrap = document.getElementById('pre-bar-wrap');
+  const bar = document.getElementById('pre-bar');
+  const count = document.getElementById('pre-count');
 
-  const alreadySeen = sessionStorage.getItem('preloader-seen');
+  // Tells the rest of the site (hero, galleries...) that the loading screen is lifting
+  const announceReady = () => {
+    w.__siteReady = true;
+    window.dispatchEvent(new Event('site:ready'));
+  };
 
-  if (!preloader || !preJp || !preName || !preLine || prefersReduced || alreadySeen) {
-    preloader?.remove();
-  } else {
-    sessionStorage.setItem('preloader-seen', '1');
+  // Resolves once the images that matter have loaded (and the set has stopped changing)
+  const waitForImages = (minMs: number, onProgress?: (p: number) => void) =>
+    new Promise<void>((resolve) => {
+      const MAX_MS = 15000;
+      const start = performance.now();
+      let lastTotal = -1;
+      let stable = 0;
 
-    // Prevent scroll during preloader
-    document.body.style.overflow = 'hidden';
+      // Only images on (or just below) the first screen block the loading screen. Lazy ones there are
+      // switched to eager so they really load; images further down keep loading in the background.
+      const eligible = () =>
+        Array.from(document.images).filter((img) => {
+          const r = img.getBoundingClientRect();
+          const onScreen =
+            r.width > 0 && r.top < window.innerHeight * 1.2 && r.bottom > 0 && r.left < window.innerWidth && r.right > 0;
+          if (onScreen && img.loading === 'lazy') img.loading = 'eager';
+          return onScreen;
+        });
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        document.body.style.overflow = '';
-      },
+      const poll = setInterval(() => {
+        const imgs = eligible();
+        const done = imgs.filter((i) => i.complete).length;
+        let target = imgs.length ? done / imgs.length : 1;
+        if (document.readyState !== 'complete') target = Math.min(target, 0.95);
+        onProgress?.(target);
+
+        // New images can appear after hydration, so wait until the set has stopped changing
+        stable = imgs.length === lastTotal ? stable + 1 : 0;
+        lastTotal = imgs.length;
+
+        const elapsed = performance.now() - start;
+        if ((target >= 1 && document.readyState === 'complete' && stable >= 3 && elapsed >= minMs) || elapsed >= MAX_MS) {
+          clearInterval(poll);
+          resolve();
+        }
+      }, 100);
     });
 
-    tl.to(preJp, {
-      color: 'rgba(107, 96, 88, 0.7)',
-      duration: 0.5,
-      ease: 'expo.out',
-    })
-    .fromTo(preName,
-      { y: 20 },
-      { y: 0, color: 'rgba(26, 26, 26, 1)', duration: 0.6, ease: 'expo.out' },
-      '-=0.3'
-    )
-    .to(preLine, {
-      width: '60px',
-      duration: 0.5,
-      ease: 'expo.inOut',
-    }, '-=0.3')
-    .to(preloader, {
-      yPercent: -100,
-      duration: 0.7,
-      ease: 'expo.inOut',
-      delay: 0.1,
-    })
-    .set(preloader, { display: 'none' });
+  const arrivedViaCurtain = document.documentElement.classList.contains('pt-covered');
+
+  // Arrived from a tab-like switcher: no loading screen, just let the page animate in
+  let skipLoader = false;
+  try {
+    const t = Number(sessionStorage.getItem('skip-loader'));
+    sessionStorage.removeItem('skip-loader');
+    skipLoader = t > 0 && Date.now() - t < 5000;
+  } catch {}
+
+  if (!preloader || !preLogo || !barWrap || !bar || !count || prefersReduced || skipLoader) {
+    preloader?.remove();
+    announceReady();
+  } else if (arrivedViaCurtain) {
+    // Page switch: the dark curtain is already covering the page. Keep it there until the images
+    // have loaded, then lift it (PageTransition listens for this) so the page-switch animation is what you see.
+    preloader.remove();
+    document.body.style.overflow = 'hidden';
+    const ptBar = document.getElementById('pt-bar');
+    waitForImages(400, (target) => {
+      if (ptBar) gsap.to(ptBar, { scaleX: target, duration: 0.5, ease: 'power1.out', overwrite: true });
+    }).then(() => {
+      window.dispatchEvent(new Event('curtain:lift'));
+      announceReady();
+    });
+  } else {
+    // Direct load: full loading screen with the logo and progress bar
+    const firstVisit = !sessionStorage.getItem('preloader-seen');
+    sessionStorage.setItem('preloader-seen', '1');
+    document.body.style.overflow = 'hidden';
+
+    gsap.to([preLogo, barWrap], { opacity: 1, duration: 0.8, ease: 'power1.out', stagger: 0.12 });
+    gsap.fromTo(preLogo, { y: 20 }, { y: 0, duration: 0.9, ease: 'expo.out' });
+
+    const state = { shown: 0 };
+    const render = () => {
+      bar.style.transform = `scaleX(${state.shown})`;
+      count.textContent = String(Math.round(state.shown * 100));
+    };
+
+    waitForImages(firstVisit ? 1600 : 700, (target) => {
+      gsap.to(state, { shown: target, duration: 0.5, ease: 'power1.out', overwrite: true, onUpdate: render });
+    }).then(() => {
+      gsap.to(state, { shown: 1, duration: 0.4, ease: 'power1.out', onUpdate: render });
+      gsap.timeline({
+        delay: 0.45,
+        onComplete: () => {
+          preloader.remove();
+          document.body.style.overflow = '';
+        },
+      })
+        .to([preLogo, barWrap], { opacity: 0, duration: 0.4, ease: 'power1.in' })
+        .call(announceReady)
+        .to(
+          preloader,
+          document.documentElement.dataset.heroReveal
+            ? { opacity: 0, duration: 0.8, ease: 'power1.inOut' }
+            : { yPercent: -100, duration: 0.8, ease: 'expo.inOut' }
+        );
+    });
   }
 </script>

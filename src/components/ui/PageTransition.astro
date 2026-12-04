@@ -3,9 +3,20 @@
 
 <div
   id="page-transition"
-  class="fixed inset-0 z-[9995] bg-black-950 pointer-events-none"
+  class="fixed inset-0 z-[9995] bg-[#1a1a1a] pointer-events-none"
   aria-hidden="true"
 >
+  <img
+    src="/images/ryuichi oshimoto white.png"
+    alt=""
+    width={617}
+    height={205}
+    class="absolute left-[5%] top-5 md:top-7 w-auto h-8 md:h-10 [.is-scrolled_&]:top-3 md:[.is-scrolled_&]:top-4 [.is-scrolled_&]:h-6 md:[.is-scrolled_&]:h-8"
+  />
+  <!-- Load progress while the curtain waits for the new page's images -->
+  <div class="absolute left-0 right-0 bottom-0 h-[2px] bg-white/10">
+    <div id="pt-bar" class="absolute inset-0 bg-[#c9a96e] origin-left" style="transform: scaleX(0);"></div>
+  </div>
 </div>
 
 <script>
@@ -16,20 +27,35 @@
   const KEY = 'page-transition';
 
   if (curtain && !prefersReduced) {
-    // Arrived via a transition: curtain is already covering (set by inline head script) — lift it off
+    // Arrived via a transition: the curtain is already covering (set by the inline head script).
+    // It holds until the new page's images have loaded (Preloader fires 'curtain:lift'), then lifts.
     if (document.documentElement.classList.contains('pt-covered')) {
-      gsap.set(curtain, { yPercent: 0 });
-      gsap.to(curtain, {
-        yPercent: -100,
-        duration: 0.8,
-        delay: 0.15,
-        ease: 'expo.inOut',
-        onComplete: () => {
+      let lifted = false;
+      const lift = () => {
+        if (lifted) return;
+        lifted = true;
+        gsap.set(curtain, { yPercent: 0 });
+        const resetCurtain = () => {
           document.documentElement.classList.remove('pt-covered');
-          gsap.set(curtain, { yPercent: 100 });
+          gsap.set(curtain, { yPercent: 100, opacity: 1 });
           document.body.style.overflow = '';
-        },
-      });
+        };
+        if (document.documentElement.dataset.heroReveal) {
+          // Home: the hero wipes its own video in, so fade the curtain out instead of lifting it
+          gsap.to(curtain, { opacity: 0, duration: 0.8, delay: 0.1, ease: 'power1.inOut', onComplete: resetCurtain });
+        } else {
+          gsap.to(curtain, {
+            yPercent: -100,
+            duration: 0.8,
+            delay: 0.1,
+            ease: 'expo.inOut',
+            onComplete: resetCurtain,
+          });
+        }
+      };
+      window.addEventListener('curtain:lift', lift, { once: true });
+      // Safety: never leave the page covered if the loader doesn't report back
+      setTimeout(lift, 16000);
     }
 
     let leaving = false;
@@ -43,12 +69,21 @@
       if (a.target && a.target !== '_self') return;
       if (a.hasAttribute('download')) return;
 
+      // Tab-like switchers (e.g. Portraits / Americas / Japan) navigate normally, with no curtain
+      // and no loading screen on arrival
+      if (a.closest('[data-no-transition]')) {
+        try { sessionStorage.setItem('skip-loader', String(Date.now())); } catch {}
+        return;
+      }
+
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.search === location.search) return;
 
       e.preventDefault();
       leaving = true;
+      // Match the nav logo, which shrinks once the page is scrolled
+      curtain.classList.toggle('is-scrolled', window.scrollY > 80);
       document.body.style.overflow = 'hidden';
       curtain.style.pointerEvents = 'auto';
 
@@ -60,6 +95,13 @@
         onComplete: () => {
           try { sessionStorage.setItem(KEY, '1'); } catch {}
           location.href = url.href;
+          // Safety: if the navigation never happens, don't leave the page covered
+          setTimeout(() => {
+            leaving = false;
+            document.body.style.overflow = '';
+            curtain.style.pointerEvents = 'none';
+            gsap.to(curtain, { yPercent: 100, duration: 0.8, ease: 'expo.inOut' });
+          }, 8000);
         },
       });
     });

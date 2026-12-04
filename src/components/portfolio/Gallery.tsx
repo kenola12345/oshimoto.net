@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { onSiteReady } from '../../lib/site-ready';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,6 +15,12 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
   const [numCol, setNumCol] = useState(2);
   const containerRef = useRef<HTMLDivElement>(null);
   const animated = useRef(false);
+  const [ready, setReady] = useState(false);
+
+  // Start revealing once the site loading screen has lifted
+  useEffect(() => {
+    onSiteReady(() => setReady(true));
+  }, []);
 
   useEffect(() => {
     function handleResize() {
@@ -26,9 +33,9 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Animate items on scroll — runs once after mount
+  // Reveal items on scroll — runs once, after the loading screen has lifted
   useEffect(() => {
-    if (animated.current) return;
+    if (!ready || animated.current) return;
     animated.current = true;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,20 +44,30 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
       const items = containerRef.current?.querySelectorAll('.gallery-item');
       if (!items || items.length === 0) return;
 
-      items.forEach((el) => {
-        gsap.fromTo(el,
-          { opacity: 0, y: prefersReduced ? 0 : 20 },
-          {
-            opacity: 1, y: 0,
-            duration: prefersReduced ? 0.3 : 0.8,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-          }
-        );
-      });
+      // Wipe each photo up from the bottom through a clip-path mask, staggered per batch
+      if (prefersReduced) {
+        gsap.set(items, { clipPath: 'inset(0% 0 0 0)' });
+      } else {
+        ScrollTrigger.batch(Array.from(items), {
+          start: 'top 92%',
+          once: true,
+          onEnter: (batch) => {
+            const reveal = (els: Element[]) =>
+              gsap.to(els, { clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'power2.inOut', stagger: 0.12 });
+            // Don't wipe in a photo that hasn't loaded yet (it would reveal an empty box)
+            const loadedNow: Element[] = [];
+            batch.forEach((el) => {
+              const img = el.querySelector('img');
+              if (!img || img.complete) loadedNow.push(el);
+              else img.addEventListener('load', () => reveal([el]), { once: true });
+            });
+            if (loadedNow.length) reveal(loadedNow);
+          },
+        });
+      }
       ScrollTrigger.refresh();
-    }, 100);
-  }, []);
+    }, 400);
+  }, [ready]);
 
   const openImage = (i: number) => {
     setImgI(i);
@@ -78,7 +95,7 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
             className="gallery-item group cursor-pointer overflow-hidden mb-4 break-inside-avoid block w-full text-left relative"
             onClick={() => openImage(i)}
             aria-label={`View portfolio image ${i + 1}`}
-            style={{ opacity: 0 }}
+            style={{ clipPath: 'inset(100% 0 0 0)' }}
           >
             <div className="overflow-hidden">
               <div className="relative h-auto">
@@ -86,13 +103,14 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
                   height={500}
                   width={500}
                   src={pic.src}
-                  loading="lazy"
+                  loading="eager"
+                  decoding="async"
                   alt=""
                   className="w-full transition-transform duration-[2500ms] ease-out group-hover:scale-[1.04]"
                   style={{ filter: 'grayscale(0.2)' }}
                 />
-                <div className="absolute inset-0 bg-black-950/0 group-hover:bg-black-950/40 transition-colors duration-500 flex items-end p-4">
-                  <span className="font-anonymous-pro text-[10px] text-white/0 group-hover:text-white/50 transition-colors duration-500 tracking-[0.1em]">
+                <div className="absolute inset-0 flex items-end p-4 pointer-events-none">
+                  <span className="font-anonymous-pro text-[10px] text-white/0 group-hover:text-white transition-colors duration-500 tracking-[0.1em] [text-shadow:0_0_6px_rgba(0,0,0,0.6)]">
                     {String(i + 1).padStart(2, '0')} / {String(imgData.length).padStart(2, '0')}
                   </span>
                 </div>

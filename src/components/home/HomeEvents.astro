@@ -7,27 +7,7 @@ import Events from './Events/Events';
   <div class="mb-20 md:mb-28">
     <SectionHeading jpLabel="展覧会" enTitle="Exhibitions" />
   </div>
-  <div data-events-content style="opacity: 0;">
+  <div data-events-content>
     <Events client:visible />
   </div>
 </section>
-
-<script>
-  import gsap from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  const content = document.querySelector('[data-events-content]');
-  if (content) {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    gsap.fromTo(content,
-      { opacity: 0 },
-      { opacity: 1,
-        duration: prefersReduced ? 0.3 : 2,
-        delay: prefersReduced ? 0 : 0.3,
-        ease: 'power1.out',
-        scrollTrigger: { trigger: content, start: 'top 85%', once: true } }
-    );
-  }
-</script>

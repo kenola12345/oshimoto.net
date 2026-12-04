@@ -128,6 +128,8 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
   gsap.registerPlugin(ScrollTrigger);
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The hero has its own bottom-up wipe, so the loading screen / page curtain should fade out here instead of lifting
+  if (!prefersReduced) document.documentElement.dataset.heroReveal = '1';
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
 
   // Smooth scroll for anchor links
@@ -146,9 +148,10 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
   if (prefersReduced) {
     gsap.set(lines, { opacity: 1, y: 0 });
   } else {
-    // Long delay only when preloader is visible (first visit in session)
-    const preloaderVisible = !!document.getElementById('preloader');
-    const tl = gsap.timeline({ delay: preloaderVisible ? 1.5 : 0.3 });
+    // Wait for the loading screen to lift before playing the intro
+    const waitForSite = !(window as any).__siteReady;
+    const tl = gsap.timeline({ delay: 0.3, paused: waitForSite });
+    if (waitForSite) window.addEventListener('site:ready', () => tl.play(), { once: true });
 
     // 1. Text lines slide up through their masks while cross-fading in
     tl.to(lines, {

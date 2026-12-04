@@ -66,12 +66,18 @@ const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString()
           sessionStorage.removeItem('page-transition');
           document.documentElement.classList.add('pt-covered');
         }
+        // Arriving from a tab-like switcher: the loading screen is skipped, so hide it before first paint
+        var skip = Number(sessionStorage.getItem('skip-loader'));
+        if (skip > 0 && Date.now() - skip < 5000) document.documentElement.classList.add('skip-loader');
       } catch (e) {}
     </script>
     <style is:global>
       #page-transition { transform: translateY(100%); }
       .pt-covered #page-transition { transform: translateY(0); }
       .pt-covered body { overflow: hidden; }
+      /* No loading-screen flash when the curtain or a tab-like switcher handles the arrival */
+      .pt-covered #preloader,
+      .skip-loader #preloader { display: none; }
     </style>
   </head>
   <body class="text-cream text-[15px] bg-black-950 font-brandon-grotesque antialiased">

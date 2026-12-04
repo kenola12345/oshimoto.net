@@ -14,106 +14,168 @@ const widths =   ['35vw', '20vw', '32vw', '18vw', '36vw', '30vw', '22vw'];
 const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
 ---
 
-<section class="hscroll-section relative" data-hscroll>
-  <div class="hscroll-pin h-[100svh] flex items-center overflow-hidden">
-    <div class="hscroll-track flex items-center gap-5 md:gap-7 pl-[10vw]" data-hscroll-track>
-      {slides.map((slide, i) => (
-        <a
-          href={`${slide.href}#img=${slide.imgKey}`}
-          class="hscroll-slide flex-shrink-0 relative block group overflow-hidden"
-          data-sp-width={spWidths[i]}
-          style={`width: ${widths[i]};`}
-        >
-          <img
-            src={slide.src}
-            alt=""
-            class="w-full object-cover block transition-all duration-[2000ms] ease-out group-hover:scale-[1.05] group-hover:brightness-100 group-hover:grayscale-0"
-            style="height: 45svh; filter: grayscale(0.3) sepia(0.06) brightness(0.85);"
-            loading="lazy"
-          />
-          <span class="absolute bottom-3 left-3 font-anonymous-pro text-[9px] text-white/0 group-hover:text-white/40 transition-colors duration-700 tracking-[0.1em]">
-            {String(i + 1).padStart(2, '0')}
-          </span>
-          <span class="hidden md:block absolute bottom-3 right-3 font-anonymous-pro text-[9px] tracking-[0.15em] uppercase text-white/0 group-hover:text-white/60 transition-colors duration-700">
-            {slide.label}
-          </span>
-        </a>
+<section class="hscroll-section relative py-[12svh] md:py-[14svh] overflow-hidden" data-hscroll>
+  {/* Auto-playing swiper: loops continuously, drag/swipe to nudge, pauses on hover */}
+  <div class="stripViewport overflow-hidden">
+    <div class="stripTrack flex w-max" data-strip-track>
+      {[0, 1].map((copy) => (
+        <div class="stripSet flex gap-5 md:gap-7 pr-5 md:pr-7" data-strip-set aria-hidden={copy === 1 ? 'true' : undefined}>
+          {slides.map((slide, i) => (
+            <a
+              href={`${slide.href}#img=${slide.imgKey}`}
+              class="stripSlide flex-shrink-0 relative block group overflow-hidden"
+              style={`--w: ${widths[i]}; --w-sp: ${spWidths[i]};${copy === 0 ? ' clip-path: inset(100% 0 0 0);' : ''}`}
+              tabindex={copy === 1 ? -1 : undefined}
+              draggable="false"
+            >
+              <img
+                src={slide.src}
+                alt=""
+                class="w-full object-cover block pointer-events-none transition-all duration-[2000ms] ease-out group-hover:scale-[1.05] group-hover:brightness-100 group-hover:grayscale-0"
+                style="height: 45svh; filter: grayscale(0.3) sepia(0.06) brightness(0.85);"
+                loading="lazy"
+                draggable="false"
+              />
+              <span class="absolute bottom-3 left-3 font-anonymous-pro text-[9px] text-white/0 group-hover:text-white/40 transition-colors duration-700 tracking-[0.1em]">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="hidden md:block absolute bottom-3 right-3 font-anonymous-pro text-[9px] tracking-[0.15em] uppercase text-white/0 group-hover:text-white/60 transition-colors duration-700">
+                {slide.label}
+              </span>
+            </a>
+          ))}
+        </div>
       ))}
-      <div class="flex-shrink-0 w-[10vw]"></div>
     </div>
   </div>
 
   <div class="absolute inset-0 pointer-events-none z-10 bg-gradient-to-r from-black-950 via-transparent to-black-950" style="opacity: 0.5;"></div>
-
-  <!-- Fixed viewport "Click to view" indicator -->
-  <div id="hscroll-view-hint" class="fixed bottom-8 right-8 z-20 pointer-events-none opacity-0 transition-opacity duration-500 flex items-center gap-2 font-anonymous-pro text-[11px] tracking-[0.2em] uppercase text-cream/80">
-    Click to view
-    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" /></svg>
-  </div>
 </section>
+
+<style>
+  .stripViewport {
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .stripViewport.is-dragging {
+    cursor: grabbing;
+  }
+  .stripTrack {
+    will-change: transform;
+  }
+  .stripSlide {
+    width: var(--w-sp);
+  }
+  @media (min-width: 768px) {
+    .stripSlide {
+      width: var(--w);
+    }
+  }
+  /* Reduced motion: no autoplay, plain horizontal scroll */
+  .is-static.stripViewport {
+    overflow-x: auto;
+    cursor: auto;
+  }
+</style>
 
 <script>
   import gsap from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onSiteReady } from '../../lib/site-ready';
 
   gsap.registerPlugin(ScrollTrigger);
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const viewport = document.querySelector('.stripViewport') as HTMLElement | null;
+  const track = document.querySelector('[data-strip-track]') as HTMLElement | null;
+  const firstSet = document.querySelector('[data-strip-set]') as HTMLElement | null;
 
-  const section = document.querySelector('[data-hscroll]') as HTMLElement;
-  const track = document.querySelector('[data-hscroll-track]') as HTMLElement;
-
-  if (section && track) {
-    if (isMobile) {
-      track.querySelectorAll('.hscroll-slide').forEach((slide) => {
-        const el = slide as HTMLElement;
-        el.style.width = el.dataset.spWidth || '';
+  if (viewport && track && firstSet) {
+    // Entrance: slides wipe up from the bottom through a clip-path mask, staggered
+    const slidesToReveal = Array.from(firstSet.querySelectorAll('.stripSlide'));
+    if (prefersReduced) {
+      gsap.set(slidesToReveal, { clipPath: 'inset(0% 0 0 0)' });
+    } else {
+      // Wait for the loading screen so the wipe isn't spent behind it
+      onSiteReady(() => {
+        ScrollTrigger.create({
+          trigger: viewport,
+          start: 'top 80%',
+          once: true,
+          onEnter: () => {
+            gsap.to(slidesToReveal, {
+              clipPath: 'inset(0% 0 0 0)',
+              duration: 1.6,
+              ease: 'power2.inOut',
+              stagger: 0.14,
+            });
+          },
+        });
       });
     }
 
-    const hint = document.getElementById('hscroll-view-hint');
-
     if (prefersReduced) {
-      section.style.overflow = 'auto';
-      const pin = section.querySelector('.hscroll-pin') as HTMLElement;
-      if (pin) {
-        pin.style.height = 'auto';
-        pin.style.overflow = 'auto';
-        pin.style.paddingTop = '3rem';
-        pin.style.paddingBottom = '3rem';
-      }
-      track.style.paddingRight = '5vw';
-      track.querySelectorAll('.hscroll-slide img').forEach((img) => {
-        (img as HTMLElement).style.filter = 'none';
-      });
-
-      // Show hint when section is visible (SP / reduced motion)
-      if (hint) {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach(e => { hint.style.opacity = e.isIntersecting ? '1' : '0'; });
-        }, { threshold: 0.1 });
-        observer.observe(section);
-      }
+      viewport.classList.add('is-static');
+      track.querySelectorAll('[data-strip-set]')[1]?.remove();
+      track.querySelectorAll('img').forEach((img) => ((img as HTMLElement).style.filter = 'none'));
     } else {
-      const totalScroll = track.scrollWidth - window.innerWidth;
+      const SPEED = 45; // px per second (leftwards)
+      let x = 0;
+      let setWidth = firstSet.offsetWidth;
+      let hovering = false;
+      let dragging = false;
+      let moved = 0;
+      let captured = false;
+      let lastX = 0;
 
-      gsap.to(track, {
-        x: -totalScroll,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${totalScroll}`,
-          scrub: 0.5,
-          pin: true,
-          anticipatePin: 1,
-          onEnter: () => { if (hint) hint.style.opacity = '1'; },
-          onLeave: () => { if (hint) hint.style.opacity = '0'; },
-          onEnterBack: () => { if (hint) hint.style.opacity = '1'; },
-          onLeaveBack: () => { if (hint) hint.style.opacity = '0'; },
-        },
+      const measure = () => { setWidth = firstSet.offsetWidth; };
+      window.addEventListener('resize', measure);
+      window.addEventListener('load', measure);
+
+      const wrap = () => {
+        // keep x within (-setWidth, 0] so the duplicate set makes the loop seamless
+        x = ((x % setWidth) - setWidth) % setWidth;
+      };
+
+      gsap.ticker.add((_time, deltaTime) => {
+        if (!dragging && !hovering) x -= SPEED * (deltaTime / 1000);
+        wrap();
+        track.style.transform = `translate3d(${x}px, 0, 0)`;
       });
+
+      viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+      viewport.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hovering = false; });
+
+      viewport.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = 0;
+        lastX = e.clientX;
+        captured = false;
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        moved += Math.abs(dx);
+        x += dx;
+        // Only capture the pointer once it's a real drag, so plain clicks still reach the links
+        if (!captured && moved > 6) {
+          captured = true;
+          viewport.classList.add('is-dragging');
+          viewport.setPointerCapture(e.pointerId);
+        }
+      });
+      const endDrag = () => {
+        dragging = false;
+        viewport.classList.remove('is-dragging');
+      };
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+
+      // A drag should not open the link under the pointer
+      viewport.addEventListener('click', (e) => {
+        if (moved > 6) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
     }
   }
 </script>

@@ -1,64 +1,112 @@
 ---
 import { SHOWCASE_IMAGES } from '../../data/site-config';
-import SectionHeading from '../ui/SectionHeading.astro';
 
 const JP_LABELS = ['人物', '米州風景', '日本風景'];
+const total = SHOWCASE_IMAGES.length;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<section id="showcase" class="pt-[120px] md:pt-[200px] pb-[60px] md:pb-[80px] relative">
-  <div class="px-[5%] md:px-[12%] mb-20 md:mb-28">
-    <SectionHeading jpLabel="作品" enTitle="Selected Work" />
-  </div>
-
-  <div class="px-[5%] md:px-[12%] relative">
+<section id="showcase" class="relative">
+  {/* Pinned stage: each category takes over the full screen as you scroll */}
+  <div data-showcase-stage data-links={SHOWCASE_IMAGES.map((s) => s.linkTo).join(',')} class="showcaseStage relative w-full h-[100svh] overflow-hidden bg-black text-white">
     {SHOWCASE_IMAGES.map((item, i) => (
-      <a
-        data-showcase-row
-        href={item.linkTo}
-        class="group relative block border-t border-[--color-warm-gray]/[0.08] overflow-hidden"
-      >
-        {/* Background image — hidden by default, reveals on hover */}
-        <div
-          class="showcase-row-img absolute inset-0 z-0 overflow-hidden"
-          data-img-src={item.imgURL}
-        >
-          <img
-            src={item.imgURL}
-            alt=""
-            class="w-full h-full object-cover will-change-transform"
-            style="scale: 1.1; filter: grayscale(0.2) brightness(0.7);"
-            loading="lazy"
-          />
-        </div>
+      <div data-showcase-panel class="absolute inset-0 will-change-[clip-path]" style={i === 0 ? '' : 'clip-path: inset(100% 0 0 0);'}>
+        <img
+          data-showcase-img
+          src={item.imgURL}
+          alt={item.label}
+          class="absolute inset-0 w-full h-full object-cover"
+          style="scale: 1.15;"
+          loading="lazy"
+        />
+        {/* Light overall dim + a gradient behind the text so the photo stays clean */}
+        <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 55%), rgba(0,0,0,0.1);"></div>
+      </div>
+    ))}
 
-        {/* Content row */}
-        <div class="relative z-10 flex items-center py-10 md:py-16">
-          {/* Number */}
-          <span class="font-anonymous-pro text-[12px] md:text-[14px] text-cream/50 group-hover:text-amber-300/60 transition-colors duration-700 tracking-[0.1em] w-[60px] md:w-[80px] flex-shrink-0">
-            0{i + 1}
-          </span>
-
-          {/* Title */}
-          <div class="flex-1">
-            <h3 class="font-cormorant text-[36px] md:text-[72px] lg:text-[90px] font-normal tracking-[-0.03em] leading-[1.0] text-white/90 group-hover:text-white group-hover:tracking-[0.02em] transition-all duration-700">
+    <div class="showcaseText absolute inset-0 z-10 flex flex-col justify-center px-[5%] md:px-[12%] pointer-events-none">
+      {SHOWCASE_IMAGES.map((item, i) => (
+        <div data-showcase-group class="absolute left-[5%] md:left-[12%] right-[5%] md:right-[12%]">
+          <div data-showcase-meta class="showcaseMeta flex items-center font-anonymous-pro tracking-[0.2em]" style={i === 0 ? '' : 'opacity: 0;'}>
+            <span>{pad(i + 1)} / {pad(total)}</span>
+            <span class="font-noto-serif-jp tracking-[0.4em] ml-6">{JP_LABELS[i]}</span>
+          </div>
+          <span class="showcaseMask block overflow-hidden">
+            <h3 data-showcase-title class="showcaseTitle font-cormorant font-normal" style={i === 0 ? '' : 'opacity: 0;'}>
               {item.label}
             </h3>
-          </div>
-
-          {/* JP label */}
-          <div class="flex-shrink-0 flex items-center gap-6">
-            <span class="hidden md:block font-noto-serif-jp text-[11px] tracking-[0.4em] text-warm-gray/40 group-hover:text-white/60 transition-colors duration-700 italic">
-              {JP_LABELS[i]}
-            </span>
-          </div>
+          </span>
         </div>
-      </a>
-    ))}
-    {/* Bottom border */}
-    <div class="border-t border-[--color-warm-gray]/[0.08]"></div>
-  </div>
+      ))}
+    </div>
 
+    <a
+      data-showcase-link
+      href={SHOWCASE_IMAGES[0].linkTo}
+      class="showcaseLink absolute z-20 flex items-center gap-3 uppercase tracking-[0.3em] font-brandon-grotesque text-white"
+    >
+      View Gallery
+      <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+      </svg>
+    </a>
+  </div>
 </section>
+
+<style>
+  /* Fluid sizing: SP = px / 390 * 100vw, PC = px / 1440 * 100vw */
+  .showcaseTitle {
+    font-size: calc(36 / 390 * 100vw);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  /* room inside the reveal mask for descenders (J), offset so layout is unchanged */
+  .showcaseMask {
+    padding-bottom: calc(36 / 390 * 100vw * 0.2);
+    margin-bottom: calc(36 / 390 * 100vw * -0.2);
+  }
+  .showcaseMeta {
+    font-size: calc(11 / 390 * 100vw);
+    margin-bottom: calc(16 / 390 * 100vw);
+  }
+  .showcaseLink {
+    font-size: calc(11 / 390 * 100vw);
+    right: 5%;
+    bottom: calc(32 / 390 * 100vw);
+  }
+  @media (min-width: 768px) {
+    .showcaseTitle {
+      font-size: max(40px, calc(80 / 1440 * 100vw));
+    }
+    .showcaseMask {
+      padding-bottom: max(8px, calc(80 / 1440 * 100vw * 0.2));
+      margin-bottom: min(-8px, calc(80 / 1440 * 100vw * -0.2));
+    }
+    .showcaseMeta {
+      font-size: max(11px, calc(13 / 1440 * 100vw));
+      margin-bottom: calc(20 / 1440 * 100vw);
+    }
+    .showcaseLink {
+      font-size: max(11px, calc(13 / 1440 * 100vw));
+      right: 5%;
+      bottom: calc(48 / 1440 * 100vw);
+    }
+  }
+
+  /* Reduced motion: no pin, plain stacked panels */
+  .showcaseStage.is-static {
+    height: auto;
+  }
+  .showcaseStage.is-static [data-showcase-panel] {
+    position: relative;
+    height: 70svh;
+    clip-path: none !important;
+  }
+  .showcaseStage.is-static .showcaseText,
+  .showcaseStage.is-static .showcaseLink {
+    display: none;
+  }
+</style>
 
 <script>
   import gsap from 'gsap';
@@ -67,36 +115,67 @@ const JP_LABELS = ['人物', '米州風景', '日本風景'];
   gsap.registerPlugin(ScrollTrigger);
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dur = (fallback: number) => prefersReduced ? 0.3 : fallback;
+  const stage = document.querySelector('[data-showcase-stage]') as HTMLElement | null;
 
-  // Row entrance animations
-  document.querySelectorAll('[data-showcase-row]').forEach((row, i) => {
-    gsap.fromTo(row,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: dur(2),
-        delay: prefersReduced ? 0 : i * 0.15,
-        ease: 'power1.out',
-        scrollTrigger: { trigger: row, start: 'top 88%', once: true },
+  if (stage) {
+    const panels = Array.from(stage.querySelectorAll('[data-showcase-panel]')) as HTMLElement[];
+    const imgs = Array.from(stage.querySelectorAll('[data-showcase-img]')) as HTMLElement[];
+    const titles = Array.from(stage.querySelectorAll('[data-showcase-title]')) as HTMLElement[];
+    const metas = Array.from(stage.querySelectorAll('[data-showcase-meta]')) as HTMLElement[];
+    const link = stage.querySelector('[data-showcase-link]') as HTMLAnchorElement;
+    const urls = (stage.dataset.links ?? '').split(',');
+
+    if (prefersReduced) {
+      stage.classList.add('is-static');
+      gsap.set(imgs, { scale: 1 });
+    } else {
+      // Hidden titles start below their mask (set in JS so GSAP owns the transform)
+      gsap.set(titles.slice(1), { yPercent: 100, opacity: 1 });
+
+      const TRANSITION = 1;
+      const HOLD = 0.7;
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'power2.inOut' },
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top top',
+          end: `+=${(panels.length - 1) * 220}%`,
+          pin: true,
+          scrub: 0.4,
+        },
+      });
+
+      const SETTLE = TRANSITION * 1.05; // when the incoming title has fully arrived
+      tl.addLabel('s0', 0);
+      tl.to(imgs[0], { scale: 1, duration: HOLD, ease: 'none' }, 0);
+
+      let at = HOLD;
+      for (let i = 1; i < panels.length; i++) {
+        // Image mask reveals from the bottom (same as the hero video)
+        tl.to(panels[i], { clipPath: 'inset(0% 0 0 0)', duration: TRANSITION, ease: 'power1.inOut' }, at);
+        tl.to(imgs[i], { scale: 1, duration: SETTLE + HOLD, ease: 'none' }, at);
+        // Title + meta swap
+        tl.to(titles[i - 1], { yPercent: -100, duration: TRANSITION * 0.7 }, at);
+        tl.to(metas[i - 1], { opacity: 0, duration: TRANSITION * 0.4, ease: 'none' }, at);
+        tl.fromTo(titles[i], { yPercent: 100 }, { yPercent: 0, duration: TRANSITION * 0.8 }, at + TRANSITION * 0.25);
+        tl.to(metas[i], { opacity: 1, duration: TRANSITION * 0.5, ease: 'none' }, at + TRANSITION * 0.5);
+        tl.call(() => { link.href = urls[i - 1]; }, undefined, at + TRANSITION * 0.5 - 0.001);
+        tl.call(() => { link.href = urls[i]; }, undefined, at + TRANSITION * 0.5);
+        tl.addLabel(`s${i}`, at + SETTLE);
+        tl.to({}, { duration: HOLD }, at + SETTLE);
+        at += SETTLE + HOLD;
       }
-    );
-
-    // Background image — subtle scale on hover
-    const imgBg = row.querySelector('.showcase-row-img') as HTMLElement;
-    if (imgBg) {
-      const img = imgBg.querySelector('img')!;
-
-      row.addEventListener('mouseenter', () => {
-        gsap.killTweensOf(img);
-        gsap.to(img, { scale: 1.15, duration: 4, ease: 'power1.out' });
-      });
-
-      row.addEventListener('mouseleave', () => {
-        gsap.killTweensOf(img);
-        gsap.to(img, { scale: 1.1, duration: 1.2, ease: 'power2.out' });
-      });
     }
-  });
 
+    // Nav turns white while the dark stage is behind it.
+    // Created AFTER the pin so the section already includes the pin spacing when measured.
+    const rootEl = document.documentElement;
+    ScrollTrigger.create({
+      trigger: '#showcase',
+      start: 'top 60px',
+      end: 'bottom 60px',
+      onToggle: (self) => rootEl.classList.toggle('stage-dark', self.isActive),
+    });
+  }
 </script>

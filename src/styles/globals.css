@@ -293,9 +293,12 @@ video::-webkit-media-controls {
 
 /* ── Nav over the dark hero (home) ── */
 .hero-dark nav,
-.hero-dark nav * {
+.hero-dark nav *,
+.stage-dark nav,
+.stage-dark nav * {
   color: #fff;
 }
-.hero-dark nav img {
+.hero-dark nav img,
+.stage-dark nav img {
   filter: none;
 }
