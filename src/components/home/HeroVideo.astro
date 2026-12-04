@@ -7,6 +7,7 @@
     class="absolute inset-0 w-full h-full object-cover"
     width="1920"
     height="1080"
+    autoplay
     playsinline
     muted
     loop
@@ -30,10 +31,9 @@
   const video = document.getElementById('hero-video') as HTMLVideoElement;
   const fallback = document.getElementById('hero-fallback') as HTMLElement;
 
-  // Safeguard: only the video honors Reduce Motion (poster stays as a still)
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (video && fallback && !reduceMotion) {
+  if (video && fallback) {
+    // Use the SP poster on phones; the fallback image stays visible if the video never plays (e.g. iOS Low Power Mode)
+    if (window.matchMedia('(max-width: 767px)').matches) video.poster = '/images/poster_sp.jpg';
     const hideFallback = () => { fallback.style.display = 'none'; };
     video.addEventListener('playing', hideFallback, { once: true });
 

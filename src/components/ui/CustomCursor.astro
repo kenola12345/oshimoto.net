@@ -6,8 +6,16 @@
 </div>
 <div id="cursor-ring" class="hidden md:block fixed top-0 left-0 z-[9997] pointer-events-none" style="opacity: 0;">
   <div class="w-10 h-10 border border-cream/30 rounded-full flex items-center justify-center transition-all duration-300">
-    <span id="cursor-label" class="text-[9px] tracking-[0.2em] uppercase font-anonymous-pro text-cream/0 transition-all duration-300"></span>
   </div>
+  <!-- "Click to view" set on a circle around the ring (shown over the Showcase) -->
+  <svg id="cursor-text" class="absolute left-1/2 top-1/2 pointer-events-none" width="160" height="160" viewBox="0 0 160 160" style="opacity: 0;" aria-hidden="true">
+    <defs>
+      <path id="cursor-text-path" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0" />
+    </defs>
+    <text class="font-anonymous-pro" fill="#fff" font-size="10" letter-spacing="4" style="text-transform: uppercase;">
+      <textPath href="#cursor-text-path" startOffset="25%" text-anchor="middle">Click to view</textPath>
+    </text>
+  </svg>
 </div>
 
 <script>
@@ -19,10 +27,10 @@
   if (!isMobile && !prefersReduced) {
     const cursor = document.getElementById('cursor');
     const cursorRing = document.getElementById('cursor-ring');
-    const cursorLabel = document.getElementById('cursor-label');
+    const cursorText = document.getElementById('cursor-text');
     const ringInner = cursorRing?.firstElementChild as HTMLElement;
 
-    if (cursor && cursorRing && cursorLabel && ringInner) {
+    if (cursor && cursorRing && cursorText && ringInner) {
       gsap.to([cursor, cursorRing], { opacity: 1, duration: 0.5, delay: 2.5 });
 
       let mouseX = 0;
@@ -40,8 +48,11 @@
       });
 
       // Reset cursor to default state
+      const VIEW_SCALE = 2.2;
+      gsap.set(cursorText, { xPercent: -50, yPercent: -50 });
       function resetCursor() {
-        gsap.to(ringInner, { scale: 1, borderColor: 'rgba(232, 224, 212, 0.3)', duration: 0.3, ease: 'expo.out' });
+        gsap.to(ringInner, { scale: 1, borderColor: 'rgba(232, 224, 212, 0.3)', backgroundColor: 'rgba(0,0,0,0)', duration: 0.3, ease: 'expo.out' });
+        gsap.to(cursorText, { opacity: 0, duration: 0.2 });
         gsap.to(cursor.firstElementChild!, { scale: 1, duration: 0.3 });
       }
 
@@ -49,6 +60,13 @@
       const interactives = document.querySelectorAll('a, button');
       interactives.forEach((el) => {
         el.addEventListener('mouseenter', () => {
+          // Showcase stage: big ring with "Click to view"
+          if (el.hasAttribute('data-showcase-link')) {
+            gsap.to(ringInner, { scale: VIEW_SCALE, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(0,0,0,0.25)', duration: 0.5, ease: 'expo.out' });
+            gsap.to(cursorText, { opacity: 1, duration: 0.4, delay: 0.1 });
+            gsap.to(cursor.firstElementChild!, { scale: 0, duration: 0.3 });
+            return;
+          }
           gsap.to(ringInner, { scale: 1.6, borderColor: 'rgba(201, 169, 110, 0.5)', duration: 0.4, ease: 'expo.out' });
           gsap.to(cursor.firstElementChild!, { scale: 0.5, duration: 0.3 });
         });
@@ -59,7 +77,12 @@
       let scrollResetTimer: ReturnType<typeof setTimeout>;
       window.addEventListener('scroll', () => {
         clearTimeout(scrollResetTimer);
-        scrollResetTimer = setTimeout(resetCursor, 150);
+        scrollResetTimer = setTimeout(() => {
+          // Scrolling the pinned Showcase must not drop the "view" state while still hovering it
+          const under = document.elementFromPoint(mouseX, mouseY);
+          if (under?.closest('[data-showcase-link]')) return;
+          resetCursor();
+        }, 150);
       }, { passive: true });
 
       // Hide cursor when leaving window

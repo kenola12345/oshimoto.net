@@ -74,6 +74,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     font-size: calc(11 / 390 * 100vw);
     margin-bottom: calc(16 / 390 * 100vw);
   }
+  /* Stretch the link's hit area over the whole stage (clipped by the stage's overflow) */
+  .showcaseLink::before {
+    content: '';
+    position: absolute;
+    inset: -300vmax;
+  }
   .showcaseLink {
     font-size: calc(11 / 390 * 100vw);
     right: 5%;

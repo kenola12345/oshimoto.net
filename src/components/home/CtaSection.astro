@@ -10,7 +10,7 @@ import { CONTACT_IMAGE } from '../../data/site-config';
       <img
         src={CONTACT_IMAGE}
         alt=""
-        class="w-full h-[120%] object-cover"
+        class="absolute left-0 -top-[10%] w-full h-[120%] object-cover"
         style="filter: grayscale(0.2) sepia(0.08) brightness(0.7);"
         loading="lazy"
       />
@@ -80,8 +80,9 @@ import { CONTACT_IMAGE } from '../../data/site-config';
     // Image parallax
     const imgEl = section.querySelector('[data-cta-img] img') as HTMLElement;
     if (imgEl && !prefersReduced) {
-      gsap.to(imgEl, {
-        y: '15%',
+      // Image is 120% tall, inset -10%: moving ±8% of its height never exposes an edge
+      gsap.fromTo(imgEl, { yPercent: -8 }, {
+        yPercent: 8,
         ease: 'none',
         scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true },
       });

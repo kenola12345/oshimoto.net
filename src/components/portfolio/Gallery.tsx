@@ -33,40 +33,23 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Reveal items on scroll — runs once, after the loading screen has lifted
+  // One clip-path wipe on the whole grid (not per photo on scroll), after the loading screen has lifted.
+  // Top-down so the part you're looking at appears first, even on a very tall page.
   useEffect(() => {
     if (!ready || animated.current) return;
     animated.current = true;
-
-    const prefersReduced = false;
-
-    setTimeout(() => {
-      const items = containerRef.current?.querySelectorAll('.gallery-item');
-      if (!items || items.length === 0) return;
-
-      // Wipe each photo up from the bottom through a clip-path mask, staggered per batch
-      if (prefersReduced) {
-        gsap.set(items, { clipPath: 'inset(0% 0 0 0)' });
-      } else {
-        ScrollTrigger.batch(Array.from(items), {
-          start: 'top 92%',
-          once: true,
-          onEnter: (batch) => {
-            const reveal = (els: Element[]) =>
-              gsap.to(els, { clipPath: 'inset(0% 0 0 0)', duration: 1.6, ease: 'power2.inOut', stagger: 0.12 });
-            // Don't wipe in a photo that hasn't loaded yet (it would reveal an empty box)
-            const loadedNow: Element[] = [];
-            batch.forEach((el) => {
-              const img = el.querySelector('img');
-              if (!img || img.complete) loadedNow.push(el);
-              else img.addEventListener('load', () => reveal([el]), { once: true });
-            });
-            if (loadedNow.length) reveal(loadedNow);
-          },
-        });
-      }
-      ScrollTrigger.refresh();
-    }, 400);
+    const grid = containerRef.current;
+    if (!grid) return;
+    gsap.to(grid, {
+      clipPath: 'inset(0% 0% 0% 0%)',
+      // Ease-in: slow start, then it drops and accelerates like a curtain falling
+      duration: 1.6,
+      ease: 'power3.in',
+      onComplete: () => {
+        gsap.set(grid, { clearProps: 'clipPath' });
+        ScrollTrigger.refresh();
+      },
+    });
   }, [ready]);
 
   const openImage = (i: number) => {
@@ -85,7 +68,7 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
 
       <div
         ref={containerRef}
-        style={{ columnCount: numCol, columnGap: '16px' }}
+        style={{ columnCount: numCol, columnGap: '16px', clipPath: 'inset(0% 0% 100% 0%)' }}
         className="w-full px-[5%] md:px-[12%]"
       >
         {imgData.map((pic, i) => (
@@ -95,7 +78,6 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
             className="gallery-item group cursor-pointer overflow-hidden mb-4 break-inside-avoid block w-full text-left relative"
             onClick={() => openImage(i)}
             aria-label={`View portfolio image ${i + 1}`}
-            style={{ clipPath: 'inset(100% 0 0 0)' }}
           >
             <div className="overflow-hidden">
               <div className="relative h-auto">
