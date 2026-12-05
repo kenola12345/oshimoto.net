@@ -34,15 +34,15 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
           <span class="block overflow-hidden"><span data-hero-line class="block" style="opacity: 0; transform: translateY(100%);">{t}</span></span>
         ))}
       </div>
-      <div>
-        <span class="block overflow-hidden justify-self-center heroScroll md:absolute md:left-1/2 md:-translate-x-1/2">
+      <div class="flex justify-center md:block">
+        <span class="block overflow-hidden heroScroll absolute left-1/2 -translate-x-1/2">
           <a href="#showcase" data-smooth-scroll data-hero-line class="pointer-events-auto flex flex-col items-center w-fit uppercase tracking-[0.3em]" style="opacity: 0; transform: translateY(100%);">
             Scroll
             <span class="scrollBar" aria-hidden="true"></span>
           </a>
         </span>
       </div>
-      <div class="md:flex md:justify-end overflow-hidden">
+      <div class="hidden md:flex md:justify-end overflow-hidden">
         <div data-hero-line class="heroSocial pointer-events-auto w-fit" style="opacity: 0; transform: translateY(100%);">
           <SocialIcons />
         </div>
@@ -73,6 +73,8 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
     font-size: calc(12 / 390 * 100vw);
     margin-top: calc(20 / 390 * 100vw);
   }
+  /* line runs down to the bottom edge of the hero */
+  .heroScroll { bottom: 0; }
   .scrollBar {
     display: block;
     position: relative;
@@ -121,7 +123,6 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
       font-size: max(11px, calc(14 / 1440 * 100vw));
       column-gap: calc(40 / 1440 * 100vw);
     }
-    .heroScroll { bottom: var(--hero-pad); }
     .heroSocial :global(.socialIcons) {
       font-size: max(14px, calc(18 / 1440 * 100vw));
       gap: calc(20 / 1440 * 100vw);
