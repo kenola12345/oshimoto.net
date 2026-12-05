@@ -13,6 +13,7 @@ interface Props {
   description?: string;
   ogImage?: string;
   canonicalPath?: string;
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   description = SITE.description,
   ogImage = SITE.ogImage,
   canonicalPath,
+  jsonLd,
 } = Astro.props;
 
 // Social crawlers need an absolute image URL
@@ -37,6 +39,10 @@ const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString()
     {canonicalURL && <link rel="canonical" href={canonicalURL} />}
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta name="theme-color" content="#f5f2ed" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
@@ -62,6 +68,21 @@ const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString()
     </noscript>
 
     <title>{title}</title>
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <!-- Without JavaScript: don't leave content hidden behind animation start states -->
+    <noscript>
+      <style>
+        #preloader, #page-transition { display: none !important; }
+        nav, [data-hero-line], [data-cta-el], .sect-title, .cta-line, .stripSlide, [data-reveal], [data-hero-parallax], .gallery-grid {
+          opacity: 1 !important;
+          transform: none !important;
+          clip-path: none !important;
+        }
+        .showcaseStage [data-showcase-panel] { clip-path: none !important; }
+      </style>
+    </noscript>
 
     <!-- Page transition: if arriving from a curtain, keep the page covered until JS lifts it -->
     <script is:inline>

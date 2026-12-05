@@ -5,7 +5,8 @@ import Portfolio from '../../components/portfolio/Portfolio';
 import { jpPics } from '../../data/portfolio-data.js';
 ---
 
-<Layout title="Japan Landscape - Ryuichi Oshimoto" description="Japanese landscape photography by Ryuichi Oshimoto." canonicalPath="/portfolio/jp-landscape">
+<Layout title="Japan Landscape - Ryuichi Oshimoto" description="Japanese landscape photography by Ryuichi Oshimoto, a photographer based in Los Angeles and Hayama, Japan. Browse the full Japan collection."
+  ogImage={jpPics[0].src.replace('=w800', '=w1200')} canonicalPath="/portfolio/jp-landscape">
   <main class="pt-[120px] md:pt-[160px]">
     <div class="text-center mb-8 px-[5%]">
       <p class="font-noto-serif-jp text-[11px] tracking-[0.6em] text-cream/50 mb-3">日本風景</p>
@@ -13,7 +14,7 @@ import { jpPics } from '../../data/portfolio-data.js';
       <PortfolioNav />
     </div>
     <div class="mt-12">
-      <Portfolio client:load imgData={jpPics} />
+      <Portfolio client:load label="Japanese landscape photograph" imgData={jpPics} />
     </div>
   </main>
 </Layout>

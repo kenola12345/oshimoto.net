@@ -7,11 +7,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface GalleryProps {
   imgData: { src: string }[];
+  label?: string;
   setImgI: (i: number) => void;
   setShowImg: (show: boolean) => void;
 }
 
-export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) {
+export default function Gallery({ imgData, setImgI, setShowImg, label = 'Photograph' }: GalleryProps) {
   const [numCol, setNumCol] = useState(2);
   const containerRef = useRef<HTMLDivElement>(null);
   const animated = useRef(false);
@@ -69,7 +70,7 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
       <div
         ref={containerRef}
         style={{ columnCount: numCol, columnGap: '16px', clipPath: 'inset(0% 0% 100% 0%)' }}
-        className="w-full px-[5%] md:px-[12%]"
+        className="gallery-grid w-full px-[5%] md:px-[12%]"
       >
         {imgData.map((pic, i) => (
           <button
@@ -85,9 +86,9 @@ export default function Gallery({ imgData, setImgI, setShowImg }: GalleryProps) 
                   height={500}
                   width={500}
                   src={pic.src}
-                  loading="eager"
+                  loading={i < 8 ? 'eager' : 'lazy'}
                   decoding="async"
-                  alt=""
+                  alt={`${label} ${i + 1} by Ryuichi Oshimoto`}
                   className="w-full transition-transform duration-[2500ms] ease-out group-hover:scale-[1.04]"
                   style={{ filter: 'grayscale(0.2)' }}
                 />

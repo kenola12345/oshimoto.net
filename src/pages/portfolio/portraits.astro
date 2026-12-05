@@ -5,7 +5,8 @@ import Portfolio from '../../components/portfolio/Portfolio';
 import { peoplePics } from '../../data/portfolio-data.js';
 ---
 
-<Layout title="Portraits - Ryuichi Oshimoto" description="Portrait photography by Ryuichi Oshimoto." canonicalPath="/portfolio/portraits">
+<Layout title="Portraits - Ryuichi Oshimoto" description="Portrait photography by Ryuichi Oshimoto, a photographer based in Los Angeles and Hayama, Japan. Browse the full portraits collection."
+  ogImage={peoplePics[0].src.replace('=w800', '=w1200')} canonicalPath="/portfolio/portraits">
   <main class="pt-[120px] md:pt-[160px]">
     <div class="text-center mb-8 px-[5%]">
       <p class="font-noto-serif-jp text-[11px] tracking-[0.6em] text-cream/50 mb-3">人物</p>
@@ -13,7 +14,7 @@ import { peoplePics } from '../../data/portfolio-data.js';
       <PortfolioNav />
     </div>
     <div class="mt-12">
-      <Portfolio client:load imgData={peoplePics} />
+      <Portfolio client:load label="Portrait photograph" imgData={peoplePics} />
     </div>
   </main>
 </Layout>

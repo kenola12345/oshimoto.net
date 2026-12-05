@@ -37,8 +37,31 @@
     const hideFallback = () => { fallback.style.display = 'none'; };
     video.addEventListener('playing', hideFallback, { once: true });
 
+    // Pause / play control (WCAG 2.2.2): once the user pauses, nothing restarts it
+    const toggle = document.querySelector('[data-hero-video-toggle]') as HTMLButtonElement | null;
+    const setToggle = (paused: boolean) => {
+      if (!toggle) return;
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+      toggle.querySelector('[data-icon-pause]')?.classList.toggle('hidden', paused);
+      toggle.querySelector('[data-icon-play]')?.classList.toggle('hidden', !paused);
+    };
+    toggle?.addEventListener('click', () => {
+      if (video.dataset.userPaused === '1') {
+        video.dataset.userPaused = '';
+        video.preload = 'auto';
+        video.play().catch(() => {});
+        setToggle(false);
+      } else {
+        video.dataset.userPaused = '1';
+        video.pause();
+        setToggle(true);
+      }
+    });
+
     // Start loading video after page is interactive
     const startVideo = () => {
+      if (video.dataset.userPaused === '1') return;
       video.preload = 'auto';
       video.load();
       video.play().catch(() => {});
@@ -52,7 +75,7 @@
 
     // Touch to play on mobile
     document.body.addEventListener('touchstart', () => {
-      if (video.paused) { video.preload = 'auto'; video.load(); video.play().catch(() => {}); }
+      if (video.paused && video.dataset.userPaused !== '1') { video.preload = 'auto'; video.load(); video.play().catch(() => {}); }
     }, { once: true });
   }
 </script>

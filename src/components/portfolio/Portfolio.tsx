@@ -4,9 +4,10 @@ import PortfolioPopup from './PortfolioPopup';
 
 interface PortfolioProps {
   imgData: { src: string; cols?: number; rows?: number }[];
+  label?: string;
 }
 
-export default function Portfolio({ imgData }: PortfolioProps) {
+export default function Portfolio({ imgData, label }: PortfolioProps) {
   const [imgI, setImgI] = useState(0);
   const [showImg, setShowImg] = useState(false);
 
@@ -25,8 +26,8 @@ export default function Portfolio({ imgData }: PortfolioProps) {
 
   return (
     <div className="px-[5%] box-border flex justify-center pt-[50px] md:pt-[100px]">
-      <Gallery imgData={imgData} setImgI={setImgI} setShowImg={setShowImg} />
-      {showImg && <PortfolioPopup setImgI={setImgI} imgI={imgI} imgData={imgData} setShowImg={setShowImg} />}
+      <Gallery label={label} imgData={imgData} setImgI={setImgI} setShowImg={setShowImg} />
+      {showImg && <PortfolioPopup label={label} setImgI={setImgI} imgI={imgI} imgData={imgData} setShowImg={setShowImg} />}
     </div>
   );
 }

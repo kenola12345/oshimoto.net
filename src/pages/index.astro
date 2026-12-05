@@ -7,9 +7,27 @@ import Services from '../components/home/Services.astro';
 import HomeEvents from '../components/home/HomeEvents.astro';
 import StatsBar from '../components/home/StatsBar.astro';
 import CtaSection from '../components/home/CtaSection.astro';
+import { SITE, SOCIAL } from '../data/site-config';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': `${SITE.url}/#person`,
+  name: 'Ryuichi Oshimoto',
+  jobTitle: 'Photographer',
+  description: SITE.description,
+  url: SITE.url,
+  image: `${SITE.url}/images/og.png`,
+  email: `mailto:${SITE.email}`,
+  homeLocation: [
+    { '@type': 'Place', name: 'Los Angeles, California, USA' },
+    { '@type': 'Place', name: 'Hayama, Kanagawa, Japan' },
+  ],
+  sameAs: [SOCIAL.twitter, SOCIAL.instagram, SOCIAL.facebook, SOCIAL.youtube],
+};
 ---
 
-<Layout canonicalPath="/">
+<Layout canonicalPath="/" jsonLd={jsonLd}>
   <main class="min-h-[100svh] film-grain">
     <Hero />
     <ParallaxStrip />

@@ -49,6 +49,11 @@ const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
     </div>
   </div>
 
+  <button type="button" data-strip-toggle aria-pressed="false" aria-label="Pause photo slideshow" class="stripPause absolute right-[5%] bottom-3 md:bottom-4 z-20 flex items-center justify-center w-9 h-9 text-cream opacity-80 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream transition-colors">
+    <svg data-icon-pause class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="8" y="5" width="2" height="14"/><rect x="14" y="5" width="2" height="14"/></svg>
+<svg data-icon-play class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5.5v13l9-6.5z"/></svg>
+  </button>
+
   <div class="absolute inset-0 pointer-events-none z-10 bg-gradient-to-r from-black-950 via-transparent to-black-950" style="opacity: 0.5;"></div>
 </section>
 
@@ -72,6 +77,7 @@ const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
     }
   }
   /* Reduced motion: no autoplay, plain horizontal scroll */
+  .stripPause .hidden { display: none; }
   .is-static.stripViewport {
     overflow-x: auto;
     cursor: auto;
@@ -123,6 +129,8 @@ const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
       let x = 0;
       let setWidth = firstSet.offsetWidth;
       let hovering = false;
+      let userPaused = false;
+      let focused = false;
       let dragging = false;
       let moved = 0;
       let captured = false;
@@ -138,9 +146,23 @@ const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
       };
 
       gsap.ticker.add((_time, deltaTime) => {
-        if (!dragging && !hovering) x -= SPEED * (deltaTime / 1000);
+        if (!dragging && !hovering && !focused && !userPaused) x -= SPEED * (deltaTime / 1000);
         wrap();
         track.style.transform = `translate3d(${x}px, 0, 0)`;
+      });
+
+      // Keyboard users: focusing a slide holds the swiper still
+      viewport.addEventListener('focusin', () => { focused = true; });
+      viewport.addEventListener('focusout', () => { focused = false; });
+
+      // Pause / play control (WCAG 2.2.2)
+      const toggle = document.querySelector('[data-strip-toggle]') as HTMLButtonElement | null;
+      toggle?.addEventListener('click', () => {
+        userPaused = !userPaused;
+        toggle.setAttribute('aria-pressed', String(userPaused));
+        toggle.setAttribute('aria-label', userPaused ? 'Play photo slideshow' : 'Pause photo slideshow');
+        toggle.querySelector('[data-icon-pause]')?.classList.toggle('hidden', userPaused);
+        toggle.querySelector('[data-icon-play]')?.classList.toggle('hidden', !userPaused);
       });
 
       viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });

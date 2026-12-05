@@ -28,6 +28,10 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
       </div>
     </div>
 
+    <button type="button" data-hero-video-toggle aria-pressed="false" aria-label="Pause background video" class="heroPause pointer-events-auto absolute right-[5%] z-20 flex items-center justify-center w-9 h-9 text-white opacity-80 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-opacity">
+      <svg data-icon-pause class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="8" y="5" width="2" height="14"/><rect x="14" y="5" width="2" height="14"/></svg>
+<svg data-icon-play class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5.5v13l9-6.5z"/></svg>
+    </button>
     <div class="heroCols grid grid-cols-1 md:grid-cols-[auto_1fr_auto] text-white tracking-[0.04em] leading-[1.45] font-brandon-grotesque">
       <div class="hidden md:block">
         {col2.map((t) => (
@@ -75,6 +79,8 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
   }
   /* line runs down to the bottom edge of the hero */
   .heroScroll { bottom: 0; }
+  .heroPause { bottom: var(--hero-pad); }
+  .heroPause [data-icon-play].hidden, .heroPause [data-icon-pause].hidden { display: none; }
   .scrollBar {
     display: block;
     position: relative;
@@ -119,6 +125,8 @@ const col2 = ['Los Angeles · Hayama, Japan', 'Available Worldwide'];
   }
   @media (min-width: 768px) {
     .heroBottom { --hero-pad: calc(40 / 1440 * 100vw); }
+    /* sits above the social icons on desktop */
+    .heroPause { bottom: calc(var(--hero-pad) + 44px); }
     .heroCols {
       font-size: max(11px, calc(14 / 1440 * 100vw));
       column-gap: calc(40 / 1440 * 100vw);
