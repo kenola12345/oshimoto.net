@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://oshimoto.net',
   lang: 'en',
   email: 'ryuoshimoto@gmail.com',
-  ogImage: '/images/ryuichi oshimoto white.png',
+  ogImage: '/images/og.png',
 };
 
 export const SOCIAL = {

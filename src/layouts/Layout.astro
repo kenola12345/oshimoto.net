@@ -22,6 +22,8 @@ const {
   canonicalPath,
 } = Astro.props;
 
+// Social crawlers need an absolute image URL
+const ogImageURL = new URL(ogImage, SITE.url).toString();
 const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString() : undefined;
 ---
 
@@ -37,13 +39,15 @@ const canonicalURL = canonicalPath ? new URL(canonicalPath, SITE.url).toString()
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     {canonicalURL && <meta property="og:url" content={canonicalURL} />}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={ogImageURL} />
 
     <!-- Fonts: preconnect + non-blocking load -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
