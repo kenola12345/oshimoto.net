@@ -176,7 +176,7 @@ video::-webkit-media-controls {
   position: absolute;
   height: 1px;
   width: 100%;
-  background: var(--color-cream);
+  background: currentColor;
   opacity: 1;
   left: 0;
   transform: rotate(0deg);
@@ -295,4 +295,15 @@ video::-webkit-media-controls {
 .hero-dark nav img,
 .stage-dark nav img {
   filter: none;
+}
+/* Mobile menu open: cream panel, so everything in the nav goes dark again (beats the dark-section white) */
+.hero-dark nav.menu-open,
+.hero-dark nav.menu-open *,
+.stage-dark nav.menu-open,
+.stage-dark nav.menu-open * {
+  color: var(--color-cream);
+}
+.hero-dark nav.menu-open img,
+.stage-dark nav.menu-open img {
+  filter: invert(1);
 }
