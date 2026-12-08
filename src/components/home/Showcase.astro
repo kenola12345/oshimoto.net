@@ -17,7 +17,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
           alt={item.label}
           class="absolute inset-0 w-full h-full object-cover"
           style="scale: 1.15;"
-          loading="lazy"
+          loading="eager"
+          decoding="async"
+          fetchpriority={i === 0 ? 'high' : 'auto'}
         />
         {/* Light overall dim + a gradient behind the text so the photo stays clean */}
         <div class="absolute inset-0" style="background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 55%), rgba(0,0,0,0.1);"></div>
