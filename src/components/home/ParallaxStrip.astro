@@ -49,7 +49,7 @@ const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
     </div>
   </div>
 
-  <button type="button" data-strip-toggle aria-pressed="false" aria-label="Pause photo slideshow" class="stripPause absolute right-[5%] bottom-3 md:bottom-4 z-20 flex items-center justify-center w-9 h-9 text-cream opacity-80 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream transition-colors">
+  <button type="button" data-strip-toggle aria-pressed="false" aria-label="Pause photo slideshow" class="stripPause absolute right-[5%] z-20 flex items-center justify-center w-9 h-9 text-cream opacity-80 hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream transition-colors">
     <svg data-icon-pause class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="8" y="5" width="2" height="14"/><rect x="14" y="5" width="2" height="14"/></svg>
 <svg data-icon-play class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5.5v13l9-6.5z"/></svg>
   </button>
@@ -84,6 +84,11 @@ const spWidths = ['70vw', '45vw', '65vw', '42vw', '72vw', '65vw', '48vw'];
     }
   }
   /* Reduced motion: no autoplay, plain horizontal scroll */
+  /* Sit right under the photos: section bottom padding minus button height and a small gap */
+  .stripPause { bottom: calc(12svh - 44px); }
+  @media (min-width: 768px) {
+    .stripPause { bottom: calc(14svh - 44px); }
+  }
   .stripPause .hidden { display: none; }
   .is-static.stripViewport {
     overflow-x: auto;
